@@ -1,0 +1,50 @@
+# Twilio WhatsApp Message Sender
+
+Sends a WhatsApp message using the Twilio API.
+
+## Project structure
+
+```text
+05_twilio_whatsapp_message/
+├── src/                 # Original project source
+├── data/                # Place local dataset files here (not committed)
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
+## Setup
+
+Use Python 3.10+ unless a dependency requires a different version.
+
+```bash
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# macOS/Linux:
+source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+## Data and assets
+
+Configure Twilio credentials and WhatsApp sender/recipient values in a local `.env` file using `.env.example`.
+
+## Run
+
+Run the following command from this project folder:
+
+```bash
+python src/new_project.py
+```
+
+## Known limitations / review notes
+
+The uploaded script contained a hard-coded Twilio credential. It has been removed from the distributed source and replaced with environment-variable loading. Revoke/rotate the exposed credential in Twilio before using this project.
+
+## GitHub notes
+
+- Keep large datasets, model weights, generated reports and local credentials out of Git.
+- Add only small, appropriately licensed sample data when it is safe and useful.
+- Check dataset/model licenses and attribution before publishing.

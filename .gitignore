@@ -1,0 +1,39 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+*.log
+# Runtime personal data
+LIBRARY_MANAGEMENT_SYSTEM/data/books.json
+LIBRARY_MANAGEMENT_SYSTEM/data/books.json.tmp
+PERSONAL_EXPENSE_TRACKER/data/expenses.json
+PERSONAL_EXPENSE_TRACKER/data/expenses.json.tmp
+
+# Security and local environment
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Python environments and cache
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Node dependencies
+node_modules/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

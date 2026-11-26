@@ -1,0 +1,35 @@
+"""Send a WhatsApp message through the Twilio WhatsApp Sandbox.
+
+Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM and
+TWILIO_WHATSAPP_TO in a local .env file. Never hard-code credentials.
+"""
+import os
+from dotenv import load_dotenv
+from twilio.rest import Client
+
+load_dotenv()
+
+required = (
+    "TWILIO_ACCOUNT_SID",
+    "TWILIO_AUTH_TOKEN",
+    "TWILIO_WHATSAPP_FROM",
+    "TWILIO_WHATSAPP_TO",
+)
+missing = [key for key in required if not os.getenv(key)]
+if missing:
+    raise SystemExit(
+        "Missing environment variables: " + ", ".join(missing)
+        + ". Copy .env.example to .env and fill it in."
+    )
+
+client = Client(
+    os.environ["TWILIO_ACCOUNT_SID"],
+    os.environ["TWILIO_AUTH_TOKEN"],
+)
+
+message = client.messages.create(
+    body="Hello! This is an automated WhatsApp message from Python.",
+    from_=os.environ["TWILIO_WHATSAPP_FROM"],
+    to=os.environ["TWILIO_WHATSAPP_TO"],
+)
+print(f"Message submitted successfully. SID: {message.sid}")

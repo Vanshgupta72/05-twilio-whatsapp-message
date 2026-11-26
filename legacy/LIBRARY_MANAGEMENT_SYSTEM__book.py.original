@@ -1,0 +1,40 @@
+from dataclasses import dataclass
+
+
+@dataclass
+class Book:
+    book_id: int
+    title: str
+    author: str
+    available: bool = True
+
+    def __post_init__(self):
+        if not isinstance(self.book_id, int) or self.book_id <= 0:
+            raise ValueError("Book ID must be a positive integer.")
+        self.title = self.title.strip()
+        self.author = self.author.strip()
+        if not self.title:
+            raise ValueError("Book title cannot be empty.")
+        if not self.author:
+            raise ValueError("Book author cannot be empty.")
+
+    def __str__(self):
+        status = "Available" if self.available else "Issued"
+        return f"ID: {self.book_id} | {self.title} | {self.author} | {status}"
+
+    def to_dict(self):
+        return {
+            "book_id": self.book_id,
+            "title": self.title,
+            "author": self.author,
+            "is_issued": not self.available,
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        return cls(
+            book_id=int(data["book_id"]),
+            title=str(data["title"]),
+            author=str(data["author"]),
+            available=not bool(data.get("is_issued", False)),
+        )

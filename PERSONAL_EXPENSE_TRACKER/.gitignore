@@ -1,0 +1,4 @@
+__pycache__/
+*.py[cod]
+data/expenses.json
+data/expenses.json.tmp

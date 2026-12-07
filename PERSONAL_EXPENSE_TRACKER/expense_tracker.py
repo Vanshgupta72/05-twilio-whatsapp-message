@@ -1,6 +1,11 @@
 import json
 import math
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
+
+
+_CENT = Decimal("0.01")
+
 
 class ExpenseTracker:
     def __init__(self, storage_path=None):
@@ -13,12 +18,17 @@ class ExpenseTracker:
         if isinstance(amount, bool):
             raise ValueError("Amount must be a finite number greater than zero.")
         try:
-            value = float(amount)
-        except (TypeError, ValueError) as exc:
-            raise ValueError("Amount must be a valid number.") from exc
-        if not math.isfinite(value) or value <= 0:
-            raise ValueError("Amount must be a finite number greater than zero.")
-        return round(value, 2)
+            value = Decimal(str(amount))
+            if not value.is_finite() or value <= 0:
+                raise ValueError("Amount must be a finite number greater than zero.")
+            rounded = value.quantize(_CENT, rounding=ROUND_HALF_UP)
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            if isinstance(exc, ValueError) and str(exc).startswith("Amount must"):
+                raise
+            raise ValueError("Amount must be a valid finite number.") from exc
+        if rounded <= 0:
+            raise ValueError("Amount must be at least 0.01.")
+        return float(rounded)
 
     @staticmethod
     def _validated_text(value, field):
@@ -98,14 +108,24 @@ class ExpenseTracker:
         return [dict(item) for item in self.expenses]
 
     def total_expenses(self):
-        return round(sum(item["amount"] for item in self.expenses), 2)
+        total = sum(
+            (Decimal(str(item["amount"])) for item in self.expenses),
+            Decimal("0"),
+        )
+        return float(total.quantize(_CENT, rounding=ROUND_HALF_UP))
 
     def category_summary(self):
         summary = {}
         for item in self.expenses:
             category = item["category"]
-            summary[category] = summary.get(category, 0.0) + item["amount"]
-        return {key: round(value, 2) for key, value in summary.items()}
+            summary[category] = (
+                summary.get(category, Decimal("0"))
+                + Decimal(str(item["amount"]))
+            )
+        return {
+            key: float(value.quantize(_CENT, rounding=ROUND_HALF_UP))
+            for key, value in summary.items()
+        }
 
     def search_by_category(self, category):
         query = self._validated_text(category, "Category").casefold()

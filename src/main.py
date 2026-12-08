@@ -56,8 +56,8 @@ def main():
         print(f"Configuration/input error: {exc}")
         return 2
     except Exception as exc:
-        # Provider exceptions can include request details; show a concise class/message.
-        print(f"Twilio request failed ({type(exc).__name__}): {exc}")
+        # Provider exceptions may include request metadata; avoid echoing it to the terminal.
+        print(f"Twilio request failed ({type(exc).__name__}). Check your local Twilio console for details.")
         return 1
 
 if __name__ == "__main__":

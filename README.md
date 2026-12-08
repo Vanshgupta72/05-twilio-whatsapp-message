@@ -11,6 +11,22 @@ This repository contains **four small Python projects** that were bundled togeth
 
 The WhatsApp sender is the primary project named by the repository. The other three are retained and improved as independent learning projects.
 
+## WhatsApp sender flow
+
+```mermaid
+flowchart TD
+    A[CLI arguments] --> B[Load environment configuration]
+    B --> C[Validate recipient and message]
+    C --> D{Explicit --send flag?}
+    D -- No --> E[Dry-run preview]
+    D -- Yes --> F[Create Twilio client]
+    F --> G[Submit WhatsApp message]
+    G --> H[Return Twilio Message SID]
+    H --> I[Check delivery status in Twilio]
+```
+
+The dry-run path does not contact Twilio. A returned Message SID indicates acceptance for processing, not confirmed delivery. The library, number-pattern and expense-tracker projects are separate local learning utilities.
+
 ## Requirements
 
 - Python 3.10+

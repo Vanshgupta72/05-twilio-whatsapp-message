@@ -146,3 +146,37 @@ def test_whatsapp_cli_can_preview_with_flags_without_env(monkeypatch, capsys):
     ])
     assert cli.main()==0
     assert "Flag preview" in capsys.readouterr().out
+
+
+
+def test_twilio_provider_error_does_not_echo_exception_details(monkeypatch, capsys):
+    import sys
+    import types
+    from src import main as cli
+
+    class Messages:
+        def create(self, **kwargs):
+            raise RuntimeError("sensitive-provider-response-token")
+
+    class Client:
+        def __init__(self, *args):
+            self.messages = Messages()
+
+    twilio_module = types.ModuleType("twilio")
+    rest_module = types.ModuleType("twilio.rest")
+    rest_module.Client = Client
+    twilio_module.rest = rest_module
+    monkeypatch.setitem(sys.modules, "twilio", twilio_module)
+    monkeypatch.setitem(sys.modules, "twilio.rest", rest_module)
+    monkeypatch.setenv("TWILIO_ACCOUNT_SID", "AC_test")
+    monkeypatch.setenv("TWILIO_AUTH_TOKEN", "test-auth-token")
+    monkeypatch.setattr(sys, "argv", [
+        "send_whatsapp.py", "--from", "whatsapp:+14155238886",
+        "--to", "whatsapp:+919876543210", "--message", "Test", "--send"
+    ])
+    monkeypatch.setattr("builtins.input", lambda prompt="": "unused")
+
+    assert cli.main() == 1
+    output = capsys.readouterr().out
+    assert "Twilio request failed (RuntimeError)" in output
+    assert "sensitive-provider-response-token" not in output

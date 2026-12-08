@@ -47,7 +47,15 @@ def main():
             raise RuntimeError("Twilio SDK is not installed. Run `pip install -r requirements.txt`.") from exc
         credentials = get_twilio_credentials()
         client = Client(credentials["TWILIO_ACCOUNT_SID"], credentials["TWILIO_AUTH_TOKEN"])
-        message = send_whatsapp_message(client, sender, recipient, body)
+        try:
+            message = send_whatsapp_message(client, sender, recipient, body)
+        except Exception as exc:
+            # SDK/provider errors can contain sensitive response data; never echo them.
+            print(
+                f"Twilio request failed ({type(exc).__name__}). "
+                "Check your local Twilio console for details."
+            )
+            return 1
         sid = getattr(message, "sid", "unknown")
         print(f"Message submitted to Twilio. Message SID: {sid}")
         print("Delivery is asynchronous; check the Twilio message status for final delivery.")

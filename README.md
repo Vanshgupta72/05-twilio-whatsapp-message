@@ -1,5 +1,7 @@
 # WhatsApp Sender + Python Practice Projects
 
+[![CI](https://github.com/Vanshgupta72/05-twilio-whatsapp-message/actions/workflows/ci.yml/badge.svg)](https://github.com/Vanshgupta72/05-twilio-whatsapp-message/actions/workflows/ci.yml)
+
 This repository contains **four small Python projects** that were bundled together in the uploaded archive:
 
 1. **Twilio WhatsApp Message Sender** — send a WhatsApp message through the Twilio API.
